@@ -35,7 +35,7 @@ CFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE
 
 VPATH = ../../util
 
-#LIBS_common  = -lfmap
+LIBS_common  = -lfmap
 
 all: $(PROGRAMS)
 

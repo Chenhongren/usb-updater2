@@ -17,8 +17,10 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <fmap.h>
 
 #include "update_fw.h"
+#include "vb21_struct.h"
 
 #ifdef DEBUG
 #define debug printf
@@ -625,7 +627,7 @@ static struct {
 	int32_t rollback;
 	uint32_t key_version;
 } sections[] = {{"RO"}, {"RW"}};
-#if 0
+
 static const struct fmap_area *fmap_find_area_or_die(const struct fmap *fmap,
                                                      const char *name)
 {
@@ -709,7 +711,7 @@ static void fetch_header_versions(const uint8_t *image, size_t len)
                 }
         }
 }
-#endif
+
 static int show_headers_versions(const void *image)
 {
 	size_t i;
@@ -1148,7 +1150,7 @@ int main(int argc, char *argv[])
 		data = get_file_or_die(argv[optind], &data_len);
 		printf("read %zd(%#zx) bytes from %s\n", data_len, data_len, argv[optind]);
 
-		// fetch_header_versions(data, data_len);
+		fetch_header_versions(data, data_len);
 
 		if (binary_vers) {
 			exit(show_headers_versions(data));
