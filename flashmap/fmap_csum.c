@@ -45,13 +45,10 @@
 
 #include "lib/fmap.h"
 
-static struct option const long_options[] =
-{
-  {"digest", required_argument, NULL, 'd'},
-  {"list", no_argument, NULL, 'l'},
-  {"version", no_argument, NULL, 'v'},
-  {NULL, 0, NULL, 0}
-};
+static struct option const long_options[] = {{"digest", required_argument, NULL, 'd'},
+					     {"list", no_argument, NULL, 'l'},
+					     {"version", no_argument, NULL, 'v'},
+					     {NULL, 0, NULL, 0}};
 
 void print_csum(uint8_t *digest, size_t len)
 {
@@ -74,10 +71,10 @@ void print_csum(uint8_t *digest, size_t len)
 void print_help()
 {
 	printf("Usage: fmap_csum [OPTION]... [FILE]\n"
-	        "Print sha1sum of static regions of FMAP-compliant binary\n"
-	        "Arguments:\n"
-	        "\t-h, --help\t\tprint this help menu\n"
-	        "\t-v, --version\t\tdisplay version\n");
+	       "Print sha1sum of static regions of FMAP-compliant binary\n"
+	       "Arguments:\n"
+	       "\t-h, --help\t\tprint this help menu\n"
+	       "\t-v, --version\t\tdisplay version\n");
 }
 
 int main(int argc, char *argv[])
@@ -89,12 +86,11 @@ int main(int argc, char *argv[])
 	int argflag;
 	uint8_t *digest = NULL;
 
-	while ((argflag = getopt_long(argc, argv, "d:hlv",
-	                      long_options, NULL)) > 0) {
+	while ((argflag = getopt_long(argc, argv, "d:hlv", long_options, NULL)) > 0) {
 		switch (argflag) {
 		case 'v':
-			printf("fmap suite version: %d.%d\n",
-			       VERSION_MAJOR, VERSION_MINOR);;
+			printf("fmap suite version: %d.%d\n", VERSION_MAJOR, VERSION_MINOR);
+			;
 			goto do_exit_1;
 		case 'h':
 			print_help();
@@ -117,22 +113,19 @@ int main(int argc, char *argv[])
 
 	fd = open(filename, O_RDONLY);
 	if (fd < 0) {
-		fprintf(stderr, "unable to open file \"%s\": %s\n",
-		                filename, strerror(errno));
+		fprintf(stderr, "unable to open file \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto do_exit_1;
 	}
 	if (fstat(fd, &s) < 0) {
-		fprintf(stderr, "unable to stat file \"%s\": %s\n",
-		                filename, strerror(errno));
+		fprintf(stderr, "unable to stat file \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto do_exit_2;
 	}
 
 	image = mmap(NULL, s.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
 	if (image == MAP_FAILED) {
-		fprintf(stderr, "unable to map file \"%s\": %s\n",
-		                filename, strerror(errno));
+		fprintf(stderr, "unable to map file \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto do_exit_2;
 	}

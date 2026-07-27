@@ -36,7 +36,7 @@
 #ifndef FMAP_ENCODE_INPUT_H
 #define FMAP_ENCODE_INPUT_H
 
-#define MAXLEN		128	/* max length to process for input */
+#define MAXLEN 128 /* max length to process for input */
 enum input_types {
 	TYPE_STRING,
 	TYPE_ULL,
@@ -56,4 +56,4 @@ extern int input_kv_pair(const char *infile, const char *outfile);
 /* unit testing stuff */
 extern int input_kv_pair_test();
 
-#endif	/* FMAP_ENCODE_INPUT_H */
+#endif /* FMAP_ENCODE_INPUT_H */

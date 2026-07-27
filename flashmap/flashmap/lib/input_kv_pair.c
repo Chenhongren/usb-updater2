@@ -53,12 +53,14 @@
  * returns allocated, NULL-terminated copy of value
  * returns NULL to indicate failure
  */
-static char *extract_value(const char *line, size_t len) {
+static char *extract_value(const char *line, size_t len)
+{
 	char *val, *c;
 	int i = 0;
 
-	if (!line)
+	if (!line) {
 		return NULL;
+	}
 
 	c = strchr(line, '"');
 	c++;
@@ -66,8 +68,7 @@ static char *extract_value(const char *line, size_t len) {
 	val = calloc(len, 1);
 	while (*c != '"') {
 		if (c == line + len) {
-			fprintf(stderr,
-			        "overrun detected: missing end-quote?\n");
+			fprintf(stderr, "overrun detected: missing end-quote?\n");
 			free(val);
 			val = NULL;
 			break;
@@ -82,8 +83,9 @@ static char *extract_value(const char *line, size_t len) {
 
 static int do_strcpy(void *dest, const char *src, size_t max_len)
 {
-	if (!dest || !src || (strlen(src) > max_len))
+	if (!dest || !src || (strlen(src) > max_len)) {
 		return -1;
+	}
 
 	strncpy(dest, src, max_len);
 	return 0;
@@ -91,8 +93,9 @@ static int do_strcpy(void *dest, const char *src, size_t max_len)
 
 static int do_memcpy(void *dest, const char *src, size_t len)
 {
-	if (!dest || !src)
+	if (!dest || !src) {
 		return -1;
+	}
 
 	memcpy(dest, src, len);
 	return 0;
@@ -100,8 +103,9 @@ static int do_memcpy(void *dest, const char *src, size_t len)
 
 static int do_signature(void *dest, const char *src, size_t len)
 {
-	if (!dest || !src)
+	if (!dest || !src) {
 		return -1;
+	}
 
 	memcpy(dest, FMAP_SIGNATURE, len);
 	return 0;
@@ -120,10 +124,11 @@ static int do_signature(void *dest, const char *src, size_t len)
 static int do_flags(void *dest, const char *src, size_t len)
 {
 	unsigned int i;
-	uint16_t flags = 0;	/* TODO: can remove uint16_t assumption? */
+	uint16_t flags = 0; /* TODO: can remove uint16_t assumption? */
 
-	if (!dest || !src)
+	if (!dest || !src) {
 		return -1;
+	}
 
 	if (strlen(src) == 0) {
 		memset(dest, 0, len);
@@ -131,8 +136,9 @@ static int do_flags(void *dest, const char *src, size_t len)
 	}
 
 	for (i = 0; i < ARRAY_SIZE(flag_lut) && flag_lut[i].str; i++) {
-		if (strstr(src, flag_lut[i].str))
+		if (strstr(src, flag_lut[i].str)) {
 			flags |= flag_lut[i].val;
+		}
 	}
 
 	memcpy(dest, &flags, len);
@@ -153,10 +159,11 @@ static int do_strtoul(void *dest, const char *src, size_t len)
 {
 	void *x;
 
-	if (!dest || !src)
+	if (!dest || !src) {
 		return -1;
+	}
 
-	switch(len) {
+	switch (len) {
 	case 1:
 		x = malloc(len);
 		*(uint8_t *)x = (uint8_t)strtoul(src, NULL, 0);
@@ -182,8 +189,7 @@ static int do_strtoul(void *dest, const char *src, size_t len)
 	return 0;
 }
 
-static int doit(const char *line,
-                struct kv_attr kv_attrs[], unsigned int num_entries)
+static int doit(const char *line, struct kv_attr kv_attrs[], unsigned int num_entries)
 {
 	int rc = 0;
 	unsigned int i;
@@ -201,16 +207,14 @@ static int doit(const char *line,
 		}
 
 		if (p == NULL) {
-			fprintf(stderr, "key \"%s\" not found, aborting\n",
-			        kv_attrs[i].key);
+			fprintf(stderr, "key \"%s\" not found, aborting\n", kv_attrs[i].key);
 			rc = -1;
 			break;
 		}
 
 		/* found key, extract value from remainder of input string */
 		if (!(value = extract_value(p, strlen(p)))) {
-			fprintf(stderr,
-			        "failed to extract value from \"%s\"\n", p);
+			fprintf(stderr, "failed to extract value from \"%s\"\n", p);
 			rc = -1;
 			free(value);
 			break;
@@ -229,69 +233,82 @@ static int doit(const char *line,
 	return rc;
 }
 
-static int parse_header(const char *line, struct fmap *fmap) {
+static int parse_header(const char *line, struct fmap *fmap)
+{
 	struct kv_attr kv_attrs[] = {
-		{ .key = "fmap_signature",
-		  .dest = &fmap->signature,
-		  .len = strlen(FMAP_SIGNATURE),
-		  .handler = do_signature,
+		{
+			.key = "fmap_signature",
+			.dest = &fmap->signature,
+			.len = strlen(FMAP_SIGNATURE),
+			.handler = do_signature,
 		},
-		{ .key = "fmap_ver_major",
-		  .dest = &fmap->ver_major,
-		  .len = sizeof(fmap->ver_major),
-		  .handler = do_strtoul,
+		{
+			.key = "fmap_ver_major",
+			.dest = &fmap->ver_major,
+			.len = sizeof(fmap->ver_major),
+			.handler = do_strtoul,
 		},
-		{ .key = "fmap_ver_minor",
-		  .dest = &fmap->ver_minor,
-		  .len = sizeof(fmap->ver_minor),
-		  .handler = do_strtoul,
+		{
+			.key = "fmap_ver_minor",
+			.dest = &fmap->ver_minor,
+			.len = sizeof(fmap->ver_minor),
+			.handler = do_strtoul,
 		},
-		{ .key = "fmap_base",
-		  .dest = &fmap->base,
-		  .len = sizeof(fmap->base),
-		  .handler = do_strtoul,
+		{
+			.key = "fmap_base",
+			.dest = &fmap->base,
+			.len = sizeof(fmap->base),
+			.handler = do_strtoul,
 		},
-		{ .key = "fmap_size",
-		  .dest = &fmap->size,
-		  .len = sizeof(fmap->size),
-		  .handler = do_strtoul,
+		{
+			.key = "fmap_size",
+			.dest = &fmap->size,
+			.len = sizeof(fmap->size),
+			.handler = do_strtoul,
 		},
-		{ .key = "fmap_name",
-		  .dest = &fmap->name,
-		  .len = FMAP_STRLEN,	/* treated as a maximum length */
-		  .handler = do_strcpy,
+		{
+			.key = "fmap_name",
+			.dest = &fmap->name,
+			.len = FMAP_STRLEN, /* treated as a maximum length */
+			.handler = do_strcpy,
 		},
-		{ .key = "fmap_nareas",
-		  .dest = &fmap->nareas,
-		  .len = sizeof(fmap->nareas),
-		  .handler = do_strtoul,
+		{
+			.key = "fmap_nareas",
+			.dest = &fmap->nareas,
+			.len = sizeof(fmap->nareas),
+			.handler = do_strtoul,
 		},
 	};
 
 	return doit(line, kv_attrs, ARRAY_SIZE(kv_attrs));
 }
 
-static int parse_area(const char *line, struct fmap_area *area) {
+static int parse_area(const char *line, struct fmap_area *area)
+{
 	struct kv_attr kv_attrs[] = {
-		{ .key = "area_offset",
-		  .dest = &area->offset,
-		  .len = sizeof(area->offset),
-		  .handler = do_strtoul,
+		{
+			.key = "area_offset",
+			.dest = &area->offset,
+			.len = sizeof(area->offset),
+			.handler = do_strtoul,
 		},
-		{ .key = "area_size",
-		  .dest = &area->size,
-		  .len = sizeof(area->size),
-		  .handler = do_strtoul,
+		{
+			.key = "area_size",
+			.dest = &area->size,
+			.len = sizeof(area->size),
+			.handler = do_strtoul,
 		},
-		{ .key = "area_name",
-		  .dest = &area->name,
-		  .len = FMAP_STRLEN,	/* treated as a maximum length */
-		  .handler = do_strcpy,
+		{
+			.key = "area_name",
+			.dest = &area->name,
+			.len = FMAP_STRLEN, /* treated as a maximum length */
+			.handler = do_strcpy,
 		},
-		{ .key = "area_flags",
-		  .dest = &area->flags,
-		  .len = sizeof(area->flags),
-		  .handler = do_flags,
+		{
+			.key = "area_flags",
+			.dest = &area->flags,
+			.len = sizeof(area->flags),
+			.handler = do_flags,
 		},
 	};
 
@@ -309,23 +326,22 @@ int input_kv_pair(const char *infile, const char *outfile)
 
 	fp_in = fopen(infile, "r");
 	if (!fp_in) {
-		fprintf(stderr, "cannot open file \"%s\" (%s)\n",
-		        infile, strerror(errno));
+		fprintf(stderr, "cannot open file \"%s\" (%s)\n", infile, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto input_kv_pair_exit_1;
 	}
 
 	fp_out = fopen(outfile, "w");
 	if (!fp_out) {
-		fprintf(stderr, "cannot open file \"%s\" (%s)\n",
-		        infile, strerror(errno));
+		fprintf(stderr, "cannot open file \"%s\" (%s)\n", infile, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto input_kv_pair_exit_1;
 	}
 
 	fmap = malloc(sizeof(*fmap));
-	if (!fmap)
+	if (!fmap) {
 		goto input_kv_pair_exit_2;
+	}
 
 	/* assume first line contains fmap header */
 	memset(line, 0, sizeof(line));
@@ -366,7 +382,8 @@ input_kv_pair_exit_1:
  * Unit testing stuff done here so we do not need to expose static functions.
  */
 
-static int extract_value_test() {
+static int extract_value_test()
+{
 	int rc = 0, len = 512;
 	char kv[len];
 	char *ret;
@@ -398,7 +415,8 @@ static int extract_value_test() {
 	return rc;
 }
 
-static int trivial_helper_function_tests() {
+static int trivial_helper_function_tests()
+{
 	int rc = 0, len = 512;
 	int tmp;
 	char dest[len], src[len];
@@ -413,8 +431,7 @@ static int trivial_helper_function_tests() {
 		rc |= 1;
 	}
 
-	if ((do_strcpy(NULL, src, strlen(src)) == 0) ||
-	    (do_strcpy(dest, NULL, strlen(src)) == 0)) {
+	if ((do_strcpy(NULL, src, strlen(src)) == 0) || (do_strcpy(dest, NULL, strlen(src)) == 0)) {
 		printf("FAILURE: do_strcpy NULL case not handled properly\n");
 		rc |= 1;
 	}
@@ -429,8 +446,7 @@ static int trivial_helper_function_tests() {
 	/*
 	 * do_memcpy
 	 */
-	if ((do_memcpy(NULL, src, strlen(src)) == 0) ||
-	    (do_memcpy(dest, NULL, strlen(src)) == 0)) {
+	if ((do_memcpy(NULL, src, strlen(src)) == 0) || (do_memcpy(dest, NULL, strlen(src)) == 0)) {
 		printf("FAILURE: do_memcpy NULL case not handled properly\n");
 		rc |= 1;
 	}
@@ -461,7 +477,8 @@ static int trivial_helper_function_tests() {
 	return rc;
 }
 
-static int do_strtoul_test() {
+static int do_strtoul_test()
+{
 	int rc = 0;
 	uint8_t dest_8;
 	uint16_t dest_16;
@@ -504,8 +521,7 @@ static int do_strtoul_test() {
 	}
 
 	sprintf(src, "0xff");
-	if ((do_strtoul(NULL, src, 1) == 0) ||
-	    (do_strtoul(&dest_8, NULL, strlen(src)) == 0)) {
+	if ((do_strtoul(NULL, src, 1) == 0) || (do_strtoul(&dest_8, NULL, strlen(src)) == 0)) {
 		printf("FAILURE: do_strtoul NULL case not handled properly\n");
 		rc |= 1;
 	}
@@ -513,14 +529,14 @@ static int do_strtoul_test() {
 	return rc;
 }
 
-static int do_flags_test() {
+static int do_flags_test()
+{
 	int rc = 0;
 	unsigned int i;
 	uint16_t dest, tmp;
-	char src[512] = { 0 };
+	char src[512] = {0};
 
-	if ((do_flags(NULL, src, strlen(src)) == 0) ||
-	    (do_flags(&dest, NULL, strlen(src)) == 0)) {
+	if ((do_flags(NULL, src, strlen(src)) == 0) || (do_flags(&dest, NULL, strlen(src)) == 0)) {
 		printf("FAILURE: do_flags NULL case not handled properly\n");
 		rc |= 1;
 	}
@@ -529,8 +545,7 @@ static int do_flags_test() {
 	for (i = 0; i < ARRAY_SIZE(flag_lut) && flag_lut[i].str; i++) {
 		do_flags(&dest, flag_lut[i].str, strlen(flag_lut[i].str));
 		if (dest != str2val(flag_lut[i].str, flag_lut)) {
-			printf("FAILURE: do_flags failed to convert %s\n",
-			       flag_lut[i].str);
+			printf("FAILURE: do_flags failed to convert %s\n", flag_lut[i].str);
 			rc |= 1;
 		};
 	}
@@ -540,18 +555,17 @@ static int do_flags_test() {
 	tmp = 0;
 	for (i = 0; i < ARRAY_SIZE(flag_lut) && flag_lut[i].str; i++) {
 		/* prepend a comma before adding this entry */
-		if (i != 0 && flag_lut[i - 1].str)
+		if (i != 0 && flag_lut[i - 1].str) {
 			strcat(src, ",");
+		}
 
 		strcat(src, flag_lut[i].str);
 		tmp |= flag_lut[i].val;
-
 	}
 
 	do_flags(&dest, src, strlen(src));
 	if (dest != tmp) {
-		printf("FAILURE: do_flags %04x != %04x, src: %s\n",
-		       dest, tmp, src);
+		printf("FAILURE: do_flags %04x != %04x, src: %s\n", dest, tmp, src);
 		rc |= 1;
 	}
 
@@ -563,7 +577,7 @@ static int do_flags_test() {
 	return rc;
 }
 
-static int dummy_handler(void *dest, const char * src, size_t max_len)
+static int dummy_handler(void *dest, const char *src, size_t max_len)
 {
 	(void)dest;
 	(void)src;
@@ -571,36 +585,39 @@ static int dummy_handler(void *dest, const char * src, size_t max_len)
 	return -1;
 }
 
-static int doit_test() {
+static int doit_test()
+{
 	int rc = 0;
 	char line[LINE_MAX], dest[LINE_MAX];
 	struct fmap fmap;
 	struct fmap_area fmap_area;
 	struct kv_attr attr[] = {
-		{ .key = "foo",
-		  .dest = &dest,
-		  .len = LINE_MAX,
-		  .handler = do_strcpy,
+		{
+			.key = "foo",
+			.dest = &dest,
+			.len = LINE_MAX,
+			.handler = do_strcpy,
 		},
 	};
 
 	/* parse a valid header line */
 	sprintf(line, "fmap_signature=\"0x5f5f50414d465f5f\" "
-	              "fmap_ver_major=\"1\" fmap_ver_minor=\"0\" "
+		      "fmap_ver_major=\"1\" fmap_ver_minor=\"0\" "
 		      "fmap_base=\"0x00000000ffe00000\" fmap_size=\"0x200000\" "
 		      "fmap_name=\"System BIOS\" fmap_nareas=\"4\"");
 	rc |= parse_header(line, &fmap);
 
 	/* parse a valid fmap area line */
 	sprintf(line, "area_offset=\"0x00040000\" area_size=\"0x00180000\" "
-	              "area_name=\"FV_MAIN\" area_flags=\"static,compressed\"");
+		      "area_name=\"FV_MAIN\" area_flags=\"static,compressed\"");
 	rc |= parse_area(line, &fmap_area);
 
 	/* partially matched key should be ignored */
 	sprintf(line, "foo_bar=\"foobar\" foo=\"bar\"");
 	if (doit(line, attr, 1) || strcmp(attr[0].dest, "bar")) {
 		printf("FAILURE: doit failed to ignore partial key match "
-		       "(expected \"bar\", got \"%s\")\n",(char *)attr[0].dest);
+		       "(expected \"bar\", got \"%s\")\n",
+		       (char *)attr[0].dest);
 		rc |= 1;
 	}
 
@@ -639,8 +656,9 @@ int input_kv_pair_test()
 	rc |= do_flags_test();
 	rc |= doit_test();
 
-	if (rc)
+	if (rc) {
 		printf("FAILED\n");
+	}
 	return rc;
 }
 /* LCOV_EXCL_STOP */

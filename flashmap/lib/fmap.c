@@ -54,17 +54,18 @@
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
 const struct valstr flag_lut[] = {
-	{ FMAP_AREA_STATIC, "static" },
-	{ FMAP_AREA_COMPRESSED, "compressed" },
-	{ FMAP_AREA_RO, "ro" },
-	{ FMAP_AREA_PRESERVE, "preserve" },
+	{FMAP_AREA_STATIC, "static"},
+	{FMAP_AREA_COMPRESSED, "compressed"},
+	{FMAP_AREA_RO, "ro"},
+	{FMAP_AREA_PRESERVE, "preserve"},
 };
 
 /* returns size of fmap data structure if successful, <0 to indicate error */
 int fmap_size(struct fmap *fmap)
 {
-	if (!fmap)
+	if (!fmap) {
 		return -1;
+	}
 
 	return sizeof(*fmap) + (fmap->nareas * sizeof(struct fmap_area));
 }
@@ -76,19 +77,19 @@ static long int fmap_lsearch(const uint8_t *image, size_t len)
 	int fmap_found = 0;
 
 	for (offset = 0; offset < len - strlen(FMAP_SIGNATURE); offset++) {
-		if (!memcmp(&image[offset],
-		            FMAP_SIGNATURE,
-		            strlen(FMAP_SIGNATURE))) {
+		if (!memcmp(&image[offset], FMAP_SIGNATURE, strlen(FMAP_SIGNATURE))) {
 			fmap_found = 1;
 			break;
 		}
 	}
 
-	if (!fmap_found)
+	if (!fmap_found) {
 		return -1;
+	}
 
-	if (offset + fmap_size((struct fmap *)&image[offset]) > len)
+	if (offset + fmap_size((struct fmap *)&image[offset]) > len) {
 		return -1;
+	}
 
 	return offset;
 }
@@ -106,28 +107,28 @@ static long int fmap_bsearch(const uint8_t *image, size_t len)
 	 * makes it so that each offset is only checked once.
 	 */
 	for (stride = len / 2; stride >= 1; stride /= 2) {
-		if (fmap_found)
+		if (fmap_found) {
 			break;
+		}
 
-		for (offset = 0;
-		     offset < len - strlen(FMAP_SIGNATURE);
-		     offset += stride) {
-			if ((offset % (stride * 2) == 0) && (offset != 0))
-					continue;
-			if (!memcmp(&image[offset],
-			            FMAP_SIGNATURE,
-			            strlen(FMAP_SIGNATURE))) {
+		for (offset = 0; offset < len - strlen(FMAP_SIGNATURE); offset += stride) {
+			if ((offset % (stride * 2) == 0) && (offset != 0)) {
+				continue;
+			}
+			if (!memcmp(&image[offset], FMAP_SIGNATURE, strlen(FMAP_SIGNATURE))) {
 				fmap_found = 1;
 				break;
 			}
 		}
 	}
 
-	if (!fmap_found)
+	if (!fmap_found) {
 		return -1;
+	}
 
-	if (offset + fmap_size((struct fmap *)&image[offset]) > len)
+	if (offset + fmap_size((struct fmap *)&image[offset]) > len) {
 		return -1;
+	}
 
 	return offset;
 }
@@ -137,8 +138,9 @@ static int popcnt(unsigned int u)
 	int count;
 
 	/* K&R method */
-	for (count = 0; u; count++)
+	for (count = 0; u; count++) {
 		u &= (u - 1);
+	}
 
 	return count;
 }
@@ -147,13 +149,15 @@ long int fmap_find(const uint8_t *image, unsigned int image_len)
 {
 	long int ret = -1;
 
-	if ((image == NULL) || (image_len == 0))
+	if ((image == NULL) || (image_len == 0)) {
 		return -1;
+	}
 
-	if (popcnt(image_len) == 1)
+	if (popcnt(image_len) == 1) {
 		ret = fmap_bsearch(image, image_len);
-	else
+	} else {
 		ret = fmap_lsearch(image, image_len);
+	}
 
 	return ret;
 }
@@ -164,19 +168,17 @@ int fmap_print(const struct fmap *fmap)
 	struct kv_pair *kv = NULL;
 	const uint8_t *tmp;
 
-        kv = kv_pair_new();
-	if (!kv)
+	kv = kv_pair_new();
+	if (!kv) {
 		return -1;
+	}
 
 	tmp = fmap->signature;
-	kv_pair_fmt(kv, "fmap_signature",
-	                "0x%02x%02x%02x%02x%02x%02x%02x%02x",
-			tmp[0], tmp[1], tmp[2], tmp[3],
-			tmp[4], tmp[5], tmp[6], tmp[7]);
+	kv_pair_fmt(kv, "fmap_signature", "0x%02x%02x%02x%02x%02x%02x%02x%02x", tmp[0], tmp[1],
+		    tmp[2], tmp[3], tmp[4], tmp[5], tmp[6], tmp[7]);
 	kv_pair_fmt(kv, "fmap_ver_major", "%d", fmap->ver_major);
-	kv_pair_fmt(kv, "fmap_ver_minor","%d", fmap->ver_minor);
-	kv_pair_fmt(kv, "fmap_base", "0x%016llx",
-	            (unsigned long long)fmap->base);
+	kv_pair_fmt(kv, "fmap_ver_minor", "%d", fmap->ver_minor);
+	kv_pair_fmt(kv, "fmap_base", "0x%016llx", (unsigned long long)fmap->base);
 	kv_pair_fmt(kv, "fmap_size", "0x%04x", fmap->size);
 	kv_pair_fmt(kv, "fmap_name", "%s", fmap->name);
 	kv_pair_fmt(kv, "fmap_nareas", "%d", fmap->nareas);
@@ -189,23 +191,21 @@ int fmap_print(const struct fmap *fmap)
 		char *str;
 
 		kv = kv_pair_new();
-		if (!kv)
+		if (!kv) {
 			return -1;
+		}
 
-		kv_pair_fmt(kv, "area_offset", "0x%08x",
-				fmap->areas[i].offset);
-		kv_pair_fmt(kv, "area_size", "0x%08x",
-				fmap->areas[i].size);
-		kv_pair_fmt(kv, "area_name", "%s",
-				fmap->areas[i].name);
-		kv_pair_fmt(kv, "area_flags_raw", "0x%02x",
-				fmap->areas[i].flags);
+		kv_pair_fmt(kv, "area_offset", "0x%08x", fmap->areas[i].offset);
+		kv_pair_fmt(kv, "area_size", "0x%08x", fmap->areas[i].size);
+		kv_pair_fmt(kv, "area_name", "%s", fmap->areas[i].name);
+		kv_pair_fmt(kv, "area_flags_raw", "0x%02x", fmap->areas[i].flags);
 
 		/* Print descriptive strings for flags rather than the field */
 		flags = fmap->areas[i].flags;
-		if ((str = fmap_flags_to_string(flags)) == NULL)
+		if ((str = fmap_flags_to_string(flags)) == NULL) {
 			return -1;
-		kv_pair_fmt(kv, "area_flags", "%s", str );
+		}
+		kv_pair_fmt(kv, "area_flags", "%s", str);
 		free(str);
 
 		kv_pair_print(kv);
@@ -216,7 +216,7 @@ int fmap_print(const struct fmap *fmap)
 }
 
 /* get SHA1 sum of all static regions described by the flashmap and copy into
-   *digest (which will be allocated and must be freed by the caller),  */
+ *digest (which will be allocated and must be freed by the caller),  */
 int fmap_get_csum(const uint8_t *image, unsigned int image_len, uint8_t **digest)
 {
 	int i;
@@ -224,11 +224,13 @@ int fmap_get_csum(const uint8_t *image, unsigned int image_len, uint8_t **digest
 	int fmap_offset;
 	SHA_CTX ctx;
 
-	if (image == NULL)
+	if (image == NULL) {
 		return -1;
+	}
 
-	if ((fmap_offset = fmap_find(image, image_len)) < 0)
+	if ((fmap_offset = fmap_find(image, image_len)) < 0) {
 		return -1;
+	}
 	fmap = (struct fmap *)(image + fmap_offset);
 
 	SHA_init(&ctx);
@@ -236,20 +238,18 @@ int fmap_get_csum(const uint8_t *image, unsigned int image_len, uint8_t **digest
 	/* Iterate through flash map and calculate the checksum piece-wise. */
 	for (i = 0; i < fmap->nareas; i++) {
 		/* skip non-static areas */
-		if (!(fmap->areas[i].flags & FMAP_AREA_STATIC))
+		if (!(fmap->areas[i].flags & FMAP_AREA_STATIC)) {
 			continue;
+		}
 
 		/* sanity check the offset */
 		if (fmap->areas[i].size + fmap->areas[i].offset > image_len) {
-			fprintf(stderr,
-			        "(%s) invalid parameter detected in area %d\n",
-			        __func__, i);
+			fprintf(stderr, "(%s) invalid parameter detected in area %d\n", __func__,
+				i);
 			return -1;
 		}
 
-		SHA_update(&ctx,
-		           image + fmap->areas[i].offset,
-		           fmap->areas[i].size);
+		SHA_update(&ctx, image + fmap->areas[i].offset, fmap->areas[i].size);
 	}
 
 	SHA_final(&ctx);
@@ -270,8 +270,9 @@ char *fmap_flags_to_string(uint16_t flags)
 	total_size = 1;
 
 	for (i = 0; i < sizeof(flags) * CHAR_BIT; i++) {
-		if (!flags)
+		if (!flags) {
 			break;
+		}
 
 		if (flags & (1 << i)) {
 			const char *tmp = val2str(1 << i, flag_lut);
@@ -298,8 +299,9 @@ struct fmap *fmap_create(uint64_t base, uint32_t size, const uint8_t *name)
 	struct fmap *fmap;
 
 	fmap = malloc(sizeof(*fmap));
-	if (!fmap)
+	if (!fmap) {
 		return NULL;
+	}
 
 	memset(fmap, 0, sizeof(*fmap));
 	memcpy(&fmap->signature, FMAP_SIGNATURE, strlen(FMAP_SIGNATURE));
@@ -313,31 +315,34 @@ struct fmap *fmap_create(uint64_t base, uint32_t size, const uint8_t *name)
 }
 
 /* free memory used by an fmap structure */
-void fmap_destroy(struct fmap *fmap) {
+void fmap_destroy(struct fmap *fmap)
+{
 	free(fmap);
 }
 
 /* append area to existing structure, return new total size if successful */
-int fmap_append_area(struct fmap **fmap,
-                     uint32_t offset, uint32_t size,
-                     const uint8_t *name, uint16_t flags)
+int fmap_append_area(struct fmap **fmap, uint32_t offset, uint32_t size, const uint8_t *name,
+		     uint16_t flags)
 {
 	struct fmap_area *area;
 	int orig_size, new_size;
 
-	if ((fmap == NULL || *fmap == NULL) || (name == NULL))
+	if ((fmap == NULL || *fmap == NULL) || (name == NULL)) {
 		return -1;
+	}
 
 	/* too many areas */
-	if ((*fmap)->nareas >= 0xffff)
+	if ((*fmap)->nareas >= 0xffff) {
 		return -1;
+	}
 
 	orig_size = fmap_size(*fmap);
 	new_size = orig_size + sizeof(*area);
 
 	*fmap = realloc(*fmap, new_size);
-	if (*fmap == NULL)
+	if (*fmap == NULL) {
 		return -1;
+	}
 
 	area = (struct fmap_area *)((uint8_t *)*fmap + orig_size);
 	memset(area, 0, sizeof(*area));
@@ -350,14 +355,14 @@ int fmap_append_area(struct fmap **fmap,
 	return new_size;
 }
 
-const struct fmap_area *fmap_find_area(const struct fmap *fmap,
-				       const char *name)
+const struct fmap_area *fmap_find_area(const struct fmap *fmap, const char *name)
 {
 	int i;
 	const struct fmap_area *area = NULL;
 
-	if (!fmap || !name)
+	if (!fmap || !name) {
 		return NULL;
+	}
 
 	for (i = 0; i < fmap->nareas; i++) {
 		if (!strcmp((const char *)fmap->areas[i].name, name)) {
@@ -373,7 +378,10 @@ const struct fmap_area *fmap_find_area(const struct fmap *fmap,
  * LCOV_EXCL_START
  * Unit testing stuff done here so we do not need to expose static functions.
  */
-static enum test_status { pass = EXIT_SUCCESS, fail = EXIT_FAILURE } status;
+static enum test_status {
+	pass = EXIT_SUCCESS,
+	fail = EXIT_FAILURE
+} status;
 static struct fmap *fmap_create_test(void)
 {
 	struct fmap *fmap;
@@ -384,16 +392,16 @@ static struct fmap *fmap_create_test(void)
 	status = fail;
 
 	fmap = fmap_create(base, size, (uint8_t *)name);
-	if (!fmap)
+	if (!fmap) {
 		return NULL;
+	}
 
 	if (memcmp(&fmap->signature, FMAP_SIGNATURE, strlen(FMAP_SIGNATURE))) {
 		printf("FAILURE: signature is incorrect\n");
 		goto fmap_create_test_exit;
 	}
 
-	if ((fmap->ver_major != FMAP_VER_MAJOR) ||
-	    (fmap->ver_minor != FMAP_VER_MINOR)) {
+	if ((fmap->ver_major != FMAP_VER_MAJOR) || (fmap->ver_minor != FMAP_VER_MINOR)) {
 		printf("FAILURE: version is incorrect\n");
 		goto fmap_create_test_exit;
 	}
@@ -438,10 +446,9 @@ static int fmap_get_csum_test(struct fmap *fmap)
 	uint8_t *digest = NULL, *image = NULL;
 	/* assume 0x100-0x10100 is marked "static" and is filled with 0x00 */
 	int image_size = 0x20000;
-	uint8_t csum[SHA_DIGEST_SIZE] = {
-		0x1a, 0xdc, 0x95, 0xbe, 0xbe, 0x9e, 0xea, 0x8c,
-		0x11, 0x2d, 0x40, 0xcd, 0x04, 0xab, 0x7a, 0x8d,
-		0x75, 0xc4, 0xf9, 0x61 };
+	uint8_t csum[SHA_DIGEST_SIZE] = {0x1a, 0xdc, 0x95, 0xbe, 0xbe, 0x9e, 0xea,
+					 0x8c, 0x11, 0x2d, 0x40, 0xcd, 0x04, 0xab,
+					 0x7a, 0x8d, 0x75, 0xc4, 0xf9, 0x61};
 
 	status = fail;
 
@@ -514,12 +521,8 @@ static int fmap_append_area_test(struct fmap **fmap)
 	(*fmap)->nareas = nareas_orig;
 
 	total_size = sizeof(**fmap) + sizeof(test_area);
-	if (fmap_append_area(fmap,
-	                     test_area.offset,
-	                     test_area.size,
-	                     test_area.name,
-	                     test_area.flags
-			     ) != total_size) {
+	if (fmap_append_area(fmap, test_area.offset, test_area.size, test_area.name,
+			     test_area.flags) != total_size) {
 		printf("failed to append area\n");
 		goto fmap_append_area_test_exit;
 	}
@@ -539,8 +542,7 @@ static int fmap_find_area_test(const struct fmap *fmap)
 	status = fail;
 	const char area_name[] = "test_area_1";
 
-	if (fmap_find_area(NULL, area_name) ||
-	    fmap_find_area(fmap, NULL)) {
+	if (fmap_find_area(NULL, area_name) || fmap_find_area(fmap, NULL)) {
 		printf("FAILURE: failed to abort on NULL pointer input\n");
 		goto fmap_find_area_test_exit;
 	}
@@ -574,8 +576,9 @@ static int fmap_flags_to_string_test()
 
 	/* single area flags */
 	for (i = 0; i < ARRAY_SIZE(flag_lut); i++) {
-		if (!flag_lut[i].str)
+		if (!flag_lut[i].str) {
 			continue;
+		}
 
 		if ((str = fmap_flags_to_string(flag_lut[i].val)) == NULL) {
 			printf("FAILURE: failed to translate flag to string");
@@ -589,10 +592,11 @@ static int fmap_flags_to_string_test()
 	my_str = calloc(256, 1);
 	flags = 0;
 	for (i = 0; i < ARRAY_SIZE(flag_lut); i++) {
-		if (!flag_lut[i].str)
+		if (!flag_lut[i].str) {
 			continue;
-		else if (i > 0)
+		} else if (i > 0) {
 			strcat(my_str, ",");
+		}
 
 		flags |= flag_lut[i].val;
 		strcat(my_str, flag_lut[i].str);
@@ -609,7 +613,6 @@ static int fmap_flags_to_string_test()
 	status = pass;
 fmap_flags_to_string_test_exit:
 	return status;
-
 }
 
 static int fmap_find_test(struct fmap *fmap)
@@ -620,7 +623,7 @@ static int fmap_find_test(struct fmap *fmap)
 	status = fail;
 
 	/*
-         * Note: In these tests, we'll use fmap_find() and control usage of
+	 * Note: In these tests, we'll use fmap_find() and control usage of
 	 * lsearch and bsearch by using a power-of-2 total_size. For lsearch,
 	 * use total_size - 1. For bsearch, use total_size.
 	 */
@@ -668,9 +671,7 @@ static int fmap_find_test(struct fmap *fmap)
 
 	/* test overrun detection */
 	memset(buf, 0, total_size);
-	memcpy(&buf[total_size - fmap_size(fmap) + 1],
-	       fmap,
-	       fmap_size(fmap) + 1);
+	memcpy(&buf[total_size - fmap_size(fmap) + 1], fmap, fmap_size(fmap) + 1);
 	if (fmap_find(buf, total_size - 1) >= 0) {
 		printf("FAILURE: lsearch failed to catch overrun\n");
 		goto fmap_find_test_exit;
@@ -722,8 +723,9 @@ int fmap_test()
 
 fmap_test_exit:
 	fmap_destroy(my_fmap);
-	if (rc)
+	if (rc) {
 		printf("FAILED\n");
+	}
 	return rc;
 }
 /* LCOV_EXCL_STOP */

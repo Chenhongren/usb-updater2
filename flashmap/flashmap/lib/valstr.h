@@ -36,8 +36,8 @@
 
 /* value + string structure for common conversions */
 struct valstr {
-	uint32_t val;		/* field value */
-	const char *str;	/* field description */
+	uint32_t val;    /* field value */
+	const char *str; /* field description */
 };
 
 /*
@@ -50,8 +50,7 @@ struct valstr {
  * returns pointer to string
  * returns def_str if no matching value found
  */
-const char *val2str_default(uint32_t val, const struct valstr *vs,
-                            const char *def_str);
+const char *val2str_default(uint32_t val, const struct valstr *vs, const char *def_str);
 
 /*
  * val2str  -  convert value to string
@@ -75,4 +74,4 @@ const char *val2str(uint32_t val, const struct valstr *vs);
  */
 uint32_t str2val(const char *str, const struct valstr *vs);
 
-#endif	/* FLASHMAP_LIB_VALSTR_H__ */
+#endif /* FLASHMAP_LIB_VALSTR_H__ */

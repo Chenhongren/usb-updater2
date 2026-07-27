@@ -47,9 +47,9 @@
 
 /* stuff that should be passed in by higher-level logic, ie firmware build
  * system, parsed from a config file, etc. */
-#define FMAP_BASE	0xfc000000
-#define FMAP_NAME	"x86_BIOS"
-#define FMAP_SIZE	(4096 * 1024)
+#define FMAP_BASE 0xfc000000
+#define FMAP_NAME "x86_BIOS"
+#define FMAP_SIZE (4096 * 1024)
 
 int main(int argc, char *argv[])
 {
@@ -67,8 +67,7 @@ int main(int argc, char *argv[])
 	filename = argv[1];
 	fd = open(filename, O_RDWR | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
 	if (fd < 0) {
-		fprintf(stderr, "unable to open file \"%s\": %s\n",
-				filename, strerror(errno));
+		fprintf(stderr, "unable to open file \"%s\": %s\n", filename, strerror(errno));
 		goto exit_1;
 	}
 
@@ -78,28 +77,27 @@ int main(int argc, char *argv[])
 		goto exit_2;
 	}
 
-	if (fmap_append_area(&fmap, FMAP_BASE, 0x100,
-	                     (const uint8_t *)"area_1",
-	                     FMAP_AREA_STATIC) < 0)
+	if (fmap_append_area(&fmap, FMAP_BASE, 0x100, (const uint8_t *)"area_1", FMAP_AREA_STATIC) <
+	    0) {
 		goto exit_3;
-	if (fmap_append_area(&fmap, FMAP_BASE + 0x100, 0x100,
-	                     (const uint8_t *)"area_2",
-	                     FMAP_AREA_COMPRESSED) < 0)
+	}
+	if (fmap_append_area(&fmap, FMAP_BASE + 0x100, 0x100, (const uint8_t *)"area_2",
+			     FMAP_AREA_COMPRESSED) < 0) {
 		goto exit_3;
-	if (fmap_append_area(&fmap, FMAP_BASE + 0x200, 0x100,
-	                     (const uint8_t *)"area_3",
-	                     FMAP_AREA_RO) < 0)
+	}
+	if (fmap_append_area(&fmap, FMAP_BASE + 0x200, 0x100, (const uint8_t *)"area_3",
+			     FMAP_AREA_RO) < 0) {
 		goto exit_3;
-	if (fmap_append_area(&fmap, FMAP_BASE + 0x300, 0x100,
-	                     (const uint8_t *)"area_4",
-	                     FMAP_AREA_COMPRESSED | FMAP_AREA_RO) <0)
+	}
+	if (fmap_append_area(&fmap, FMAP_BASE + 0x300, 0x100, (const uint8_t *)"area_4",
+			     FMAP_AREA_COMPRESSED | FMAP_AREA_RO) < 0) {
 		goto exit_3;
+	}
 
 	fmap_print(fmap);
 	total_size = fmap_size(fmap);
 	if (write(fd, fmap, total_size) != total_size) {
-		fprintf(stderr, "failed to write \"%s\": %s\n",
-				filename, strerror(errno));
+		fprintf(stderr, "failed to write \"%s\": %s\n", filename, strerror(errno));
 		goto exit_3;
 	}
 

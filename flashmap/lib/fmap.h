@@ -44,35 +44,35 @@ extern "C" {
 
 #include <valstr.h>
 
-#define FMAP_SIGNATURE		"__FMAP__"
-#define FMAP_VER_MAJOR		1	/* this header's FMAP minor version */
-#define FMAP_VER_MINOR		1	/* this header's FMAP minor version */
-#define FMAP_STRLEN		32	/* maximum length for strings, */
-					/* including null-terminator */
+#define FMAP_SIGNATURE "__FMAP__"
+#define FMAP_VER_MAJOR 1  /* this header's FMAP minor version */
+#define FMAP_VER_MINOR 1  /* this header's FMAP minor version */
+#define FMAP_STRLEN    32 /* maximum length for strings, */
+			  /* including null-terminator */
 extern const struct valstr flag_lut[16];
 enum fmap_flags {
-	FMAP_AREA_STATIC	= 1 << 0,
-	FMAP_AREA_COMPRESSED	= 1 << 1,
-	FMAP_AREA_RO		= 1 << 2,
-	FMAP_AREA_PRESERVE	= 1 << 3,  /* Should be preserved on update. */
+	FMAP_AREA_STATIC = 1 << 0,
+	FMAP_AREA_COMPRESSED = 1 << 1,
+	FMAP_AREA_RO = 1 << 2,
+	FMAP_AREA_PRESERVE = 1 << 3, /* Should be preserved on update. */
 };
 
 /* Mapping of volatile and static regions in firmware binary */
 struct fmap_area {
-	uint32_t offset;                /* offset relative to base */
-	uint32_t size;                  /* size in bytes */
-	uint8_t  name[FMAP_STRLEN];     /* descriptive name */
-	uint16_t flags;                 /* flags for this area */
-}  __attribute__((packed));
+	uint32_t offset;           /* offset relative to base */
+	uint32_t size;             /* size in bytes */
+	uint8_t name[FMAP_STRLEN]; /* descriptive name */
+	uint16_t flags;            /* flags for this area */
+} __attribute__((packed));
 
 struct fmap {
-	uint8_t  signature[8];		/* "__FMAP__" (0x5F5F464D41505F5F) */
-	uint8_t  ver_major;		/* major version */
-	uint8_t  ver_minor;		/* minor version */
-	uint64_t base;			/* address of the firmware binary */
-	uint32_t size;			/* size of firmware binary in bytes */
-	uint8_t  name[FMAP_STRLEN];	/* name of this firmware binary */
-	uint16_t nareas;		/* number of areas in fmap_areas[] */
+	uint8_t signature[8];      /* "__FMAP__" (0x5F5F464D41505F5F) */
+	uint8_t ver_major;         /* major version */
+	uint8_t ver_minor;         /* minor version */
+	uint64_t base;             /* address of the firmware binary */
+	uint32_t size;             /* size of firmware binary in bytes */
+	uint8_t name[FMAP_STRLEN]; /* name of this firmware binary */
+	uint16_t nareas;           /* number of areas in fmap_areas[] */
 	struct fmap_area areas[];
 } __attribute__((packed));
 
@@ -114,9 +114,7 @@ extern int fmap_print(const struct fmap *map);
  * returns digest length if successful
  * returns <0 to indicate error
  */
-extern int fmap_get_csum(const uint8_t *image,
-                         unsigned int image_len, uint8_t **digest);
-
+extern int fmap_get_csum(const uint8_t *image, unsigned int image_len, uint8_t **digest);
 
 /*
  * fmap_flags_to_string - convert raw flags field into user-friendly string
@@ -147,8 +145,7 @@ char *fmap_flags_to_string(uint16_t flags);
  * returns pointer to newly allocated flashmap header if successful
  * returns NULL to indicate failure
  */
-extern struct fmap *fmap_create(uint64_t base,
-                                uint32_t size, const uint8_t *name);
+extern struct fmap *fmap_create(uint64_t base, uint32_t size, const uint8_t *name);
 
 /* free memory used by an fmap structure */
 extern void fmap_destroy(struct fmap *fmap);
@@ -175,9 +172,8 @@ extern int fmap_size(struct fmap *fmap);
  * returns total size of reallocated flashmap structure if successful
  * returns <0 to indicate failure
  */
-extern int fmap_append_area(struct fmap **fmap,
-                            uint32_t offset, uint32_t size,
-                            const uint8_t *name, uint16_t flags);
+extern int fmap_append_area(struct fmap **fmap, uint32_t offset, uint32_t size, const uint8_t *name,
+			    uint16_t flags);
 
 /*
  * fmap_find_area - find an fmap_area entry (by name) and return pointer to it
@@ -188,14 +184,13 @@ extern int fmap_append_area(struct fmap **fmap,
  * returns a pointer to the entry in the fmap structure if successful
  * returns NULL to indicate failure or if no matching area entry is found
  */
-extern const struct fmap_area *fmap_find_area(const struct fmap *fmap,
-					      const char *name);
+extern const struct fmap_area *fmap_find_area(const struct fmap *fmap, const char *name);
 
 /* unit testing stuff */
 extern int fmap_test();
 
 #ifdef __cplusplus
-}  /* extern "C" */
+} /* extern "C" */
 #endif
 
-#endif	/* FLASHMAP_LIB_FMAP_H__*/
+#endif /* FLASHMAP_LIB_FMAP_H__*/

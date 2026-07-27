@@ -148,8 +148,7 @@ struct vb21_packed_key {
 	struct vb2_id id;
 } __attribute__((packed));
 
-#define EXPECTED_VB21_PACKED_KEY_SIZE \
-	(EXPECTED_VB21_STRUCT_COMMON_SIZE + 16 + EXPECTED_ID_SIZE)
+#define EXPECTED_VB21_PACKED_KEY_SIZE (EXPECTED_VB21_STRUCT_COMMON_SIZE + 16 + EXPECTED_ID_SIZE)
 
 /* Current version of vb21_packed_private_key struct */
 #define VB21_PACKED_PRIVATE_KEY_VERSION_MAJOR 3
@@ -187,7 +186,7 @@ struct vb21_packed_private_key {
 	struct vb2_id id;
 } __attribute__((packed));
 
-#define EXPECTED_VB21_PACKED_PRIVATE_KEY_SIZE \
+#define EXPECTED_VB21_PACKED_PRIVATE_KEY_SIZE                                                      \
 	(EXPECTED_VB21_STRUCT_COMMON_SIZE + 12 + EXPECTED_ID_SIZE)
 
 /* Current version of vb21_signature struct */
@@ -235,8 +234,7 @@ struct vb21_signature {
 	struct vb2_id id;
 } __attribute__((packed));
 
-#define EXPECTED_VB21_SIGNATURE_SIZE \
-	(EXPECTED_VB21_STRUCT_COMMON_SIZE + 16 + EXPECTED_ID_SIZE)
+#define EXPECTED_VB21_SIGNATURE_SIZE (EXPECTED_VB21_STRUCT_COMMON_SIZE + 16 + EXPECTED_ID_SIZE)
 
 /* Current version of vb21_keyblock struct */
 #define VB21_KEYBLOCK_VERSION_MAJOR 3
@@ -298,7 +296,7 @@ struct vb21_keyblock {
 
 /* Flags for vb21_fw_preamble.flags */
 /* Reserved; do not use */
-#define VB21_FIRMWARE_PREAMBLE_RESERVED0 0x00000001
+#define VB21_FIRMWARE_PREAMBLE_RESERVED0         0x00000001
 /* Do not allow use of any hardware crypto accelerators. */
 #define VB21_FIRMWARE_PREAMBLE_DISALLOW_HWCRYPTO 0x00000002
 

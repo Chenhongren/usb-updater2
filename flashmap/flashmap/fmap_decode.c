@@ -63,22 +63,19 @@ int main(int argc, char *argv[])
 
 	fd = open(filename, O_RDONLY);
 	if (fd < 0) {
-		printf("unable to open file \"%s\": %s\n",
-		       filename, strerror(errno));
+		printf("unable to open file \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto do_exit_2;
 	}
 	if (fstat(fd, &s) < 0) {
-		printf("unable to stat file \"%s\": %s\n",
-		       filename, strerror(errno));
+		printf("unable to stat file \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto do_exit_2;
 	}
 
 	blob = mmap(NULL, s.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
 	if (blob == MAP_FAILED) {
-		printf("unable to mmap file %s: %s\n",
-		       filename, strerror(errno));
+		printf("unable to mmap file %s: %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto do_exit_2;
 	}

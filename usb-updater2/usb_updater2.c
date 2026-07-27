@@ -628,88 +628,85 @@ static struct {
 	uint32_t key_version;
 } sections[] = {{"RO"}, {"RW"}};
 
-static const struct fmap_area *fmap_find_area_or_die(const struct fmap *fmap,
-                                                     const char *name)
+static const struct fmap_area *fmap_find_area_or_die(const struct fmap *fmap, const char *name)
 {
-        const struct fmap_area *fmaparea;
-        fmaparea = fmap_find_area(fmap, name);
-        if (!fmaparea) {
-                fprintf(stderr, "Cannot find FMAP area %s\n", name);
-                exit(update_error);
-        }
-        return fmaparea;
+	const struct fmap_area *fmaparea;
+	fmaparea = fmap_find_area(fmap, name);
+	if (!fmaparea) {
+		fprintf(stderr, "Cannot find FMAP area %s\n", name);
+		exit(update_error);
+	}
+	return fmaparea;
 }
 /*
  * Scan the new image and retrieve versions of all sections.
  */
 static void fetch_header_versions(const uint8_t *image, size_t len)
 {
-        const struct fmap *fmap;
-        const struct fmap_area *fmaparea;
-        long int offset;
-        size_t i;
-        offset = fmap_find(image, len);
-        if (offset < 0) {
-                fprintf(stderr, "Cannot find FMAP in image\n");
-                exit(update_error);
-        }
-        fmap = (const struct fmap *)(image + offset);
-        /* FIXME: validate fmap struct more than this? */
-        if (fmap->size != len) {
-                fprintf(stderr, "Mismatch between FMAP size and image size\n");
-                exit(update_error);
-        }
-        for (i = 0; i < ARRAY_SIZE(sections); i++) {
-                const char *fmap_name;
-                const char *fmap_fwid_name;
-                const char *fmap_rollback_name = NULL;
-                const char *fmap_key_name = NULL;
-                if (!strcmp(sections[i].name, "RO")) {
-                        fmap_name = "EC_RO";
-                        fmap_fwid_name = "RO_FRID";
-                } else if (!strcmp(sections[i].name, "RW")) {
-                        fmap_name = "EC_RW";
-                        fmap_fwid_name = "RW_FWID";
-                        fmap_rollback_name = "RW_RBVER";
-                        /*
-                         * Key version comes from key RO (RW signature does not
-                         * contain the key version.
-                         */
-                        fmap_key_name = "KEY_RO";
-                } else {
-                        fprintf(stderr, "Invalid section name\n");
-                        exit(update_error);
-                }
-                fmaparea = fmap_find_area_or_die(fmap, fmap_name);
-                /* FIXME: endianness? */
-                sections[i].offset = fmaparea->offset;
-                sections[i].size = fmaparea->size;
-                fmaparea = fmap_find_area_or_die(fmap, fmap_fwid_name);
-                if (fmaparea->size != sizeof(sections[i].version)) {
-                        fprintf(stderr, "Invalid fwid size\n");
-                        exit(update_error);
-                }
-                memcpy(sections[i].version, image + fmaparea->offset,
-                       fmaparea->size);
-                sections[i].rollback = -1;
-                if (fmap_rollback_name) {
-                        fmaparea = fmap_find_area(fmap, fmap_rollback_name);
-                        if (fmaparea)
-                                memcpy(&sections[i].rollback,
-                                       image + fmaparea->offset,
-                                       sizeof(sections[i].rollback));
-                }
-                sections[i].key_version = -1;
-                if (fmap_key_name) {
-                        fmaparea = fmap_find_area(fmap, fmap_key_name);
-                        if (fmaparea) {
-                                const struct vb21_packed_key *key =
-                                        (const void *)(image +
-                                                       fmaparea->offset);
-                                sections[i].key_version = key->key_version;
-                        }
-                }
-        }
+	const struct fmap *fmap;
+	const struct fmap_area *fmaparea;
+	long int offset;
+	size_t i;
+	offset = fmap_find(image, len);
+	if (offset < 0) {
+		fprintf(stderr, "Cannot find FMAP in image\n");
+		exit(update_error);
+	}
+	fmap = (const struct fmap *)(image + offset);
+	/* FIXME: validate fmap struct more than this? */
+	if (fmap->size != len) {
+		fprintf(stderr, "Mismatch between FMAP size and image size\n");
+		exit(update_error);
+	}
+	for (i = 0; i < ARRAY_SIZE(sections); i++) {
+		const char *fmap_name;
+		const char *fmap_fwid_name;
+		const char *fmap_rollback_name = NULL;
+		const char *fmap_key_name = NULL;
+		if (!strcmp(sections[i].name, "RO")) {
+			fmap_name = "EC_RO";
+			fmap_fwid_name = "RO_FRID";
+		} else if (!strcmp(sections[i].name, "RW")) {
+			fmap_name = "EC_RW";
+			fmap_fwid_name = "RW_FWID";
+			fmap_rollback_name = "RW_RBVER";
+			/*
+			 * Key version comes from key RO (RW signature does not
+			 * contain the key version.
+			 */
+			fmap_key_name = "KEY_RO";
+		} else {
+			fprintf(stderr, "Invalid section name\n");
+			exit(update_error);
+		}
+		fmaparea = fmap_find_area_or_die(fmap, fmap_name);
+		/* FIXME: endianness? */
+		sections[i].offset = fmaparea->offset;
+		sections[i].size = fmaparea->size;
+		fmaparea = fmap_find_area_or_die(fmap, fmap_fwid_name);
+		if (fmaparea->size != sizeof(sections[i].version)) {
+			fprintf(stderr, "Invalid fwid size\n");
+			exit(update_error);
+		}
+		memcpy(sections[i].version, image + fmaparea->offset, fmaparea->size);
+		sections[i].rollback = -1;
+		if (fmap_rollback_name) {
+			fmaparea = fmap_find_area(fmap, fmap_rollback_name);
+			if (fmaparea) {
+				memcpy(&sections[i].rollback, image + fmaparea->offset,
+				       sizeof(sections[i].rollback));
+			}
+		}
+		sections[i].key_version = -1;
+		if (fmap_key_name) {
+			fmaparea = fmap_find_area(fmap, fmap_key_name);
+			if (fmaparea) {
+				const struct vb21_packed_key *key =
+					(const void *)(image + fmaparea->offset);
+				sections[i].key_version = key->key_version;
+			}
+		}
+	}
 }
 
 static int show_headers_versions(const void *image)

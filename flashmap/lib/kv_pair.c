@@ -57,39 +57,41 @@ struct kv_pair *kv_pair_new(void)
 	struct kv_pair *kv;
 
 	kv = calloc(1, sizeof(*kv));
-	if (!kv)
+	if (!kv) {
 		return NULL;
+	}
 
 	return kv;
 }
 
-struct kv_pair *kv_pair_add(struct kv_pair *kv_list,
-                            const char *key, const char *value)
+struct kv_pair *kv_pair_add(struct kv_pair *kv_list, const char *key, const char *value)
 {
 	struct kv_pair *kv_new;
 	struct kv_pair *kv_ptr;
 
 	kv_new = kv_pair_new();
-	if (!kv_new)
+	if (!kv_new) {
 		return NULL;
+	}
 
 	/* save key=value strings if provided */
 	if (key) {
 		kv_new->key = strdup(key);
-		if (!kv_new->key)
+		if (!kv_new->key) {
 			goto kv_pair_add_failed;
+		}
 	}
 	if (value) {
 		kv_new->value = strdup(value);
-		if (!kv_new->value)
+		if (!kv_new->value) {
 			goto kv_pair_add_failed;
+		}
 	}
 
 	/* first in the list if no list provided */
 	if (kv_list) {
 		/* find the end of list */
-		for (kv_ptr = kv_list; kv_ptr->next != NULL;
-		     kv_ptr = kv_ptr->next)
+		for (kv_ptr = kv_list; kv_ptr->next != NULL; kv_ptr = kv_ptr->next)
 			;
 
 		/* link in the new pair at the end */
@@ -104,8 +106,7 @@ kv_pair_add_failed:
 	return NULL;
 }
 
-struct kv_pair *kv_pair_add_bool(struct kv_pair *kv_list,
-                                 const char *key, int value)
+struct kv_pair *kv_pair_add_bool(struct kv_pair *kv_list, const char *key, int value)
 {
 	const char *str;
 
@@ -117,8 +118,7 @@ struct kv_pair *kv_pair_add_bool(struct kv_pair *kv_list,
 	return kv_pair_add(kv_list, key, str);
 }
 
-struct kv_pair *kv_pair_fmt(struct kv_pair *kv_list,
-        		    const char *kv_key, const char *format, ...)
+struct kv_pair *kv_pair_fmt(struct kv_pair *kv_list, const char *kv_key, const char *format, ...)
 {
 	char kv_value[KV_PAIR_MAX_VALUE_LEN];
 	va_list vptr;
@@ -139,10 +139,12 @@ void kv_pair_free(struct kv_pair *kv_list)
 
 	while (kv_ptr != NULL) {
 		/* free key/value strings */
-		if (kv_ptr->key)
+		if (kv_ptr->key) {
 			free(kv_ptr->key);
-		if (kv_ptr->value)
+		}
+		if (kv_ptr->value) {
 			free(kv_ptr->value);
+		}
 
 		/* free current pair move to next */
 		kv_next = kv_ptr->next;
@@ -151,8 +153,7 @@ void kv_pair_free(struct kv_pair *kv_list)
 	}
 }
 
-void kv_pair_print_to_file(FILE* fp, struct kv_pair *kv_list,
-                           enum kv_pair_style style)
+void kv_pair_print_to_file(FILE *fp, struct kv_pair *kv_list, enum kv_pair_style style)
 {
 	struct kv_pair *kv_ptr;
 
@@ -160,8 +161,7 @@ void kv_pair_print_to_file(FILE* fp, struct kv_pair *kv_list,
 	case KV_STYLE_PAIR:
 		for (kv_ptr = kv_list; kv_ptr != NULL; kv_ptr = kv_ptr->next) {
 			if (kv_ptr->key && kv_ptr->value) {
-				fprintf(fp, "%s=\"%s\" ",
-				        kv_ptr->key, kv_ptr->value);
+				fprintf(fp, "%s=\"%s\" ", kv_ptr->key, kv_ptr->value);
 			}
 		}
 		break;
@@ -170,17 +170,18 @@ void kv_pair_print_to_file(FILE* fp, struct kv_pair *kv_list,
 		for (kv_ptr = kv_list; kv_ptr != NULL; kv_ptr = kv_ptr->next) {
 			if (kv_ptr->value) {
 				fprintf(fp, "%s", kv_ptr->value);
-				if (kv_ptr->next)
+				if (kv_ptr->next) {
 					fprintf(fp, " | ");
+				}
 			}
 		}
 		break;
 
 	case KV_STYLE_LONG:
 		for (kv_ptr = kv_list; kv_ptr != NULL; kv_ptr = kv_ptr->next) {
-			if (kv_ptr->key && kv_ptr->value)
-				fprintf(fp, "%-20s | %s\n",
-				        kv_ptr->key, kv_ptr->value);
+			if (kv_ptr->key && kv_ptr->value) {
+				fprintf(fp, "%-20s | %s\n", kv_ptr->key, kv_ptr->value);
+			}
 		}
 		break;
 	}
@@ -207,7 +208,8 @@ const char *kv_pair_get_value(struct kv_pair *kv_list, const char *kv_key)
 	return kv_value;
 }
 
-int kv_pair_size(struct kv_pair *kv_list) {
+int kv_pair_size(struct kv_pair *kv_list)
+{
 	struct kv_pair *kv_ptr;
 	int count;
 

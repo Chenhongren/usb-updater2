@@ -49,9 +49,8 @@ static void print_usage()
 	       "\t-h | --help                        print this help text\n"
 	       "\t-i | --interactive <output>        interactive setup\n"
 	       "\t-k | --kv <input> <output>         generate binary from kv-pairs\n"
-//	       "\t-x | --xml <input> <output>        generate binary from xml\n"
-	       "\n"
-	);
+	       //	       "\t-x | --xml <input> <output>        generate binary from xml\n"
+	       "\n");
 }
 
 int main(int argc, char *argv[])
@@ -59,16 +58,14 @@ int main(int argc, char *argv[])
 	int rc = EXIT_SUCCESS;
 	int opt, option_index = 0;
 	static const char optstring[] = "hi:k:";
-	static const struct option long_options[] = {
-		{"help", no_argument, NULL, 'h'},
-		{"interactive", required_argument, NULL, 'i'},
-		{"kv", required_argument, NULL, 'k'},
-		{NULL, 0, NULL, 0}
-	};
+	static const struct option long_options[] = {{"help", no_argument, NULL, 'h'},
+						     {"interactive", required_argument, NULL, 'i'},
+						     {"kv", required_argument, NULL, 'k'},
+						     {NULL, 0, NULL, 0}};
 	char *input = NULL, *output = NULL;
 
 	opt = getopt_long(argc, argv, optstring, long_options, &option_index);
-	switch(opt) {
+	switch (opt) {
 	case 'h':
 		print_usage();
 		break;
@@ -86,17 +83,20 @@ int main(int argc, char *argv[])
 		input = strdup(optarg);
 		output = strdup(argv[optind]);
 		rc = input_kv_pair(input, output);
-		if (optind != (argc - 1))
+		if (optind != (argc - 1)) {
 			optind++;
+		}
 		break;
 	default:
-		print_usage();	/* FIXME: implement this */
+		print_usage(); /* FIXME: implement this */
 		break;
 	}
 
-	if (input)
+	if (input) {
 		free(input);
-	if (output)
+	}
+	if (output) {
 		free(output);
+	}
 	return rc;
 }

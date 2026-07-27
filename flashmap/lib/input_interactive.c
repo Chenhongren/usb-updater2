@@ -52,8 +52,7 @@
  *
  * returns 0 to indicate success, <0 to indicate failure
  */
-static int do_prompt(const char *prompt, enum input_types type,
-              void *result, size_t len)
+static int do_prompt(const char *prompt, enum input_types type, void *result, size_t len)
 {
 	char buf[MAXLEN];
 	char *endptr;
@@ -64,13 +63,12 @@ static int do_prompt(const char *prompt, enum input_types type,
 		return -1;
 	}
 
-	switch(type) {
+	switch (type) {
 	case TYPE_ULL: {
 		unsigned long long int val;
 
 		val = strtoull(buf, &endptr, 0);
-		if ((buf == endptr) ||
-		    ((unsigned int)(endptr - buf + 1) != strlen(buf))) {
+		if ((buf == endptr) || ((unsigned int)(endptr - buf + 1) != strlen(buf))) {
 			fprintf(stderr, "invalid input detected\n");
 			return -1;
 		}
@@ -106,8 +104,7 @@ int input_interactive(const char *filename)
 
 	fd = open(filename, O_RDWR | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
 	if (fd < 0) {
-		fprintf(stderr, "unable to open file \"%s\": %s\n",
-				filename, strerror(errno));
+		fprintf(stderr, "unable to open file \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto exit_interactive_1;
 	}
@@ -119,29 +116,25 @@ int input_interactive(const char *filename)
 	memset(fmap, 0, sizeof(*fmap));
 
 	memcpy(&(fmap->signature), FMAP_SIGNATURE, strlen(FMAP_SIGNATURE));
-	fmap->ver_major	= FMAP_VER_MAJOR;
-	fmap->ver_minor	= FMAP_VER_MINOR;
+	fmap->ver_major = FMAP_VER_MAJOR;
+	fmap->ver_minor = FMAP_VER_MINOR;
 
-	if (do_prompt("binary base address", TYPE_ULL,
-	              &(fmap->base), sizeof(fmap->base)) < 0) {
+	if (do_prompt("binary base address", TYPE_ULL, &(fmap->base), sizeof(fmap->base)) < 0) {
 		rc = EXIT_FAILURE;
 		goto exit_interactive_2;
 	}
 
-	if (do_prompt("binary size", TYPE_ULL,
-	              &(fmap->size), sizeof(fmap->size)) < 0) {
+	if (do_prompt("binary size", TYPE_ULL, &(fmap->size), sizeof(fmap->size)) < 0) {
 		rc = EXIT_FAILURE;
 		goto exit_interactive_2;
 	}
 
-	if (do_prompt("name of firmware image", TYPE_STRING,
-	              &(fmap->name), FMAP_STRLEN) < 0) {
+	if (do_prompt("name of firmware image", TYPE_STRING, &(fmap->name), FMAP_STRLEN) < 0) {
 		rc = EXIT_FAILURE;
 		goto exit_interactive_2;
 	}
 
-	if (do_prompt("number of areas", TYPE_ULL,
-	              &(fmap->nareas), sizeof(fmap->nareas)) < 0) {
+	if (do_prompt("number of areas", TYPE_ULL, &(fmap->nareas), sizeof(fmap->nareas)) < 0) {
 		rc = EXIT_FAILURE;
 		goto exit_interactive_2;
 	}
@@ -154,32 +147,28 @@ int input_interactive(const char *filename)
 		char prompt[32];
 
 		snprintf(prompt, sizeof(prompt), "area %d offset", i + 1);
-		if (do_prompt(prompt, TYPE_ULL,
-		              &(fmap->areas[i].offset),
+		if (do_prompt(prompt, TYPE_ULL, &(fmap->areas[i].offset),
 			      sizeof(fmap->areas[i].offset)) < 0) {
 			rc = EXIT_FAILURE;
 			goto exit_interactive_3;
 		}
 
 		snprintf(prompt, sizeof(prompt), "area %d size", i + 1);
-		if (do_prompt(prompt, TYPE_ULL,
-		              &(fmap->areas[i].size),
+		if (do_prompt(prompt, TYPE_ULL, &(fmap->areas[i].size),
 			      sizeof(fmap->areas[i].size)) < 0) {
 			rc = EXIT_FAILURE;
 			goto exit_interactive_3;
 		}
 
 		snprintf(prompt, sizeof(prompt), "area %d name", i + 1);
-		if (do_prompt(prompt, TYPE_STRING,
-		              &(fmap->areas[i].name),
+		if (do_prompt(prompt, TYPE_STRING, &(fmap->areas[i].name),
 			      sizeof(fmap->areas[i].name)) < 0) {
 			rc = EXIT_FAILURE;
 			goto exit_interactive_3;
 		}
 
 		snprintf(prompt, sizeof(prompt), "area %d flags", i + 1);
-		if (do_prompt(prompt, TYPE_ULL,
-		              &(fmap->areas[i].flags),
+		if (do_prompt(prompt, TYPE_ULL, &(fmap->areas[i].flags),
 			      sizeof(fmap->areas[i].flags)) < 0) {
 			rc = EXIT_FAILURE;
 			goto exit_interactive_3;
@@ -188,8 +177,7 @@ int input_interactive(const char *filename)
 
 	fmap_print(fmap);
 	if (write(fd, fmap, total_size) != total_size) {
-		fprintf(stderr, "failed to write \"%s\": %s\n",
-				filename, strerror(errno));
+		fprintf(stderr, "failed to write \"%s\": %s\n", filename, strerror(errno));
 		rc = EXIT_FAILURE;
 		goto exit_interactive_3;
 	}
