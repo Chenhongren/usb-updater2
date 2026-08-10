@@ -20,8 +20,14 @@
 #endif
 
 #ifdef __cplusplus
+#ifdef _STATIC_ASSERT
+#undef _STATIC_ASSERT
+#endif
 #define _STATIC_ASSERT static_assert
 #else
+#ifdef _STATIC_ASSERT
+#undef _STATIC_ASSERT
+#endif
 #define _STATIC_ASSERT _Static_assert
 #endif
 

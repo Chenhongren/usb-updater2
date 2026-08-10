@@ -1,0 +1,57 @@
+name: Build Windows x64
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Preserve LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf input
+
+      - uses: actions/checkout@v7
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-libusb
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build/windows-x64 -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build/windows-x64
+
+      - name: Package
+        run: |
+          cmake --install build/windows-x64 --prefix dist/windows-x64
+          cp /ucrt64/bin/libusb-1.0.dll dist/windows-x64/
+
+      - name: Smoke test
+        run: ./dist/windows-x64/usb_updater2.exe --help
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v7
+        with:
+          name: usb_updater2-windows-x64
+          path: dist/windows-x64/
+          if-no-files-found: error

@@ -9,8 +9,6 @@
 #include <string.h>
 #include <time.h>
 
-#include <asm/byteorder.h>
-#include <endian.h>
 #include <fcntl.h>
 #include <getopt.h>
 #include <libusb.h>
@@ -18,6 +16,17 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <fmap.h>
+
+#ifdef _WIN32
+#include <bcrypt.h>
+#include <windows.h>
+#define htobe16(value) _byteswap_ushort(value)
+#define htobe32(value) _byteswap_ulong(value)
+#define be16toh(value) _byteswap_ushort(value)
+#define be32toh(value) _byteswap_ulong(value)
+#else
+#include <endian.h>
+#endif
 
 #include "update_fw.h"
 #include "vb21_struct.h"
@@ -626,7 +635,10 @@ static struct {
 	char version[32];
 	int32_t rollback;
 	uint32_t key_version;
-} sections[] = {{"RO"}, {"RW"}};
+} sections[] = {
+	{ .name = "RO" },
+	{ .name = "RW" },
+};
 
 static const struct fmap_area *fmap_find_area_or_die(const struct fmap *fmap, const char *name)
 {
@@ -712,6 +724,8 @@ static void fetch_header_versions(const uint8_t *image, size_t len)
 static int show_headers_versions(const void *image)
 {
 	size_t i;
+
+	(void)image;
 
 	for (i = 0; i < ARRAY_SIZE(sections); i++) {
 		printf("%s off=%08x/%08x v=%.32s rb=%d kv=%d\n", sections[i].name,
@@ -892,6 +906,13 @@ static int transfer_image(struct transfer_descriptor *td, uint8_t *data, size_t 
 
 	for (i = 0; i < ARRAY_SIZE(sections); i++) {
 		if (sections[i].ustatus == needed) {
+			if (sections[i].offset > data_len ||
+			    sections[i].size > data_len - sections[i].offset) {
+				fprintf(stderr, "%s section exceeds image size\n",
+					sections[i].name);
+				shut_down(&td->uep);
+			}
+
 			transfer_section(td, data + sections[i].offset, sections[i].offset,
 					 sections[i].size, 1);
 			num_txed_sections++;
@@ -953,6 +974,16 @@ static void generate_reset_request(struct transfer_descriptor *td)
 
 static void get_random(uint8_t *data, int len)
 {
+#ifdef _WIN32
+	NTSTATUS status = BCryptGenRandom(NULL, data, (ULONG)len,
+					  BCRYPT_USE_SYSTEM_PREFERRED_RNG);
+
+	if (status < 0) {
+		fprintf(stderr, "BCryptGenRandom failed: 0x%08lx\n",
+			(unsigned long)status);
+		exit(update_error);
+	}
+#else
 	FILE *fp;
 	int i = 0;
 
@@ -963,17 +994,18 @@ static void get_random(uint8_t *data, int len)
 	}
 
 	while (i < len) {
-		int ret = fread(data + i, len - i, 1, fp);
+		size_t ret = fread(data + i, 1, len - i, fp);
 
-		if (ret < 0) {
-			perror("fread");
+		if (ret == 0) {
+			fprintf(stderr, "Failed to read random data\n");
 			exit(update_error);
 		}
 
-		i += ret;
+		i += (int)ret;
 	}
 
 	fclose(fp);
+#endif
 }
 
 static void read_console(struct transfer_descriptor *td)
@@ -981,11 +1013,13 @@ static void read_console(struct transfer_descriptor *td)
 	uint8_t payload[] = {0x1};
 	uint8_t response[64];
 	size_t response_size = 64;
-	struct timespec sleep_duration = {
+#ifndef _WIN32
+	const struct timespec sleep_duration = {
 		/* 100 ms */
 		.tv_sec = 0,
 		.tv_nsec = 100l * 1000l * 1000l,
 	};
+#endif
 
 	send_done(&td->uep);
 
@@ -1011,7 +1045,11 @@ static void read_console(struct transfer_descriptor *td)
 			response[response_size - 1] = 0;
 			printf("%s", (const char *)response);
 		}
+#ifdef _WIN32
+		Sleep(100);
+#else
 		nanosleep(&sleep_duration, NULL);
+#endif
 	}
 }
 
@@ -1037,6 +1075,11 @@ int main(int argc, char *argv[])
 	int extra_command_answer_len = 1;
 
 	progname = strrchr(argv[0], '/');
+#ifdef _WIN32
+	if (!progname) {
+		progname = strrchr(argv[0], '\\');
+	}
+#endif
 	if (progname) {
 		progname++;
 	} else {

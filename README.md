@@ -4,6 +4,44 @@
 - https://chromium.googlesource.com/chromiumos/third_party/flashmap/
 
 # BUILD
+
+## Windows x64
+
+The Windows port builds a native command-line executable with MSYS2 UCRT64
+and libusb. Install [MSYS2](https://www.msys2.org/) in `C:\msys64`, then run
+PowerShell from the repository root:
+
+### Build on GitHub without installing MSYS2
+
+1. Push this repository to GitHub.
+2. Open the repository's **Actions** tab.
+3. Select **Build Windows x64**.
+4. Choose **Run workflow**.
+5. After the job succeeds, download the `usb_updater2-windows-x64`
+   artifact from the workflow run.
+
+The artifact contains `usb_updater2.exe` and `libusb-1.0.dll`. End users do
+not need MSYS2, GCC, CMake, or Ninja.
+
+### Build locally with MSYS2
+
+```powershell
+.\build-windows.ps1
+```
+
+The distributable files are written to `dist\windows-x64`. The target USB
+interface must use a libusb-compatible Windows driver (WinUSB is recommended).
+Use Zadig only on the firmware-update interface, not on unrelated interfaces
+of a composite device.
+
+Example:
+
+```powershell
+.\dist\windows-x64\usb_updater2.exe -f
+.\dist\windows-x64\usb_updater2.exe firmware.bin
+```
+
+### Linux
 - compile and install libfmap shared library
 
   ```sh
