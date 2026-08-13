@@ -1,0 +1,11 @@
+prefix=/usr
+exec_prefix=/usr
+includedir=/usr/include
+libdir=/usr/lib
+
+Name: fmap
+Description: Flashmap library
+Version: 0.3
+Requires:
+Cflags: -I/usr/include
+Libs: -L/usr/lib -lfmap
