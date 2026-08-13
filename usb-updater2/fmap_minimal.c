@@ -41,8 +41,7 @@ long int fmap_find(const uint8_t *image, unsigned int image_len)
 	return -1;
 }
 
-const struct fmap_area *fmap_find_area(const struct fmap *fmap,
-				       const char *name)
+const struct fmap_area *fmap_find_area(const struct fmap *fmap, const char *name)
 {
 	uint16_t i;
 
@@ -51,8 +50,7 @@ const struct fmap_area *fmap_find_area(const struct fmap *fmap,
 	}
 
 	for (i = 0; i < fmap->nareas; ++i) {
-		if (strncmp((const char *)fmap->areas[i].name, name,
-			    FMAP_STRLEN) == 0) {
+		if (strncmp((const char *)fmap->areas[i].name, name, FMAP_STRLEN) == 0) {
 			return &fmap->areas[i];
 		}
 	}

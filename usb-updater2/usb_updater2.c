@@ -83,24 +83,15 @@ static char *progname;
 static char *short_opts = "bd:efg:hjolnp:rsS:tuw";
 static const struct option long_opts[] = {
 	/* name    hasarg *flag val */
-	{"binvers", 1, NULL, 'b'},
-	{"device", 1, NULL, 'd'},
-	{"entropy", 0, NULL, 'e'},
-	{"fwver", 0, NULL, 'f'},
-	{"tp_debug", 1, NULL, 'g'},
-	{"help", 0, NULL, 'h'},
-	{"jump_to_rw", 0, NULL, 'j'},
-	{"jump_to_ro", 0, NULL, 'o'},
-	{"follow_log", 0, NULL, 'l'},
-	{"no_reset", 0, NULL, 'n'},
-	{"tp_update", 1, NULL, 'p'},
-	{"reboot", 0, NULL, 'r'},
-	{"stay_in_ro", 0, NULL, 's'},
-	{"serial", 1, NULL, 'S'},
-	{"tp_info", 0, NULL, 't'},
-	{"unlock_rollback", 0, NULL, 'u'},
-	{"unlock_rw", 0, NULL, 'w'},
-	{},
+	{"binvers", 1, NULL, 'b'},    {"device", 1, NULL, 'd'},
+	{"entropy", 0, NULL, 'e'},    {"fwver", 0, NULL, 'f'},
+	{"tp_debug", 1, NULL, 'g'},   {"help", 0, NULL, 'h'},
+	{"jump_to_rw", 0, NULL, 'j'}, {"jump_to_ro", 0, NULL, 'o'},
+	{"follow_log", 0, NULL, 'l'}, {"no_reset", 0, NULL, 'n'},
+	{"tp_update", 1, NULL, 'p'},  {"reboot", 0, NULL, 'r'},
+	{"stay_in_ro", 0, NULL, 's'}, {"serial", 1, NULL, 'S'},
+	{"tp_info", 0, NULL, 't'},    {"unlock_rollback", 0, NULL, 'u'},
+	{"unlock_rw", 0, NULL, 'w'},  {},
 };
 
 /* Release USB device and return error to the OS. */
@@ -638,8 +629,8 @@ static struct {
 	int32_t rollback;
 	uint32_t key_version;
 } sections[] = {
-	{ .name = "RO" },
-	{ .name = "RW" },
+	{.name = "RO"},
+	{.name = "RW"},
 };
 
 static const struct fmap_area *fmap_find_area_or_die(const struct fmap *fmap, const char *name)
@@ -977,12 +968,10 @@ static void generate_reset_request(struct transfer_descriptor *td)
 static void get_random(uint8_t *data, int len)
 {
 #ifdef _WIN32
-	NTSTATUS status = BCryptGenRandom(NULL, data, (ULONG)len,
-					  BCRYPT_USE_SYSTEM_PREFERRED_RNG);
+	NTSTATUS status = BCryptGenRandom(NULL, data, (ULONG)len, BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 
 	if (status < 0) {
-		fprintf(stderr, "BCryptGenRandom failed: 0x%08lx\n",
-			(unsigned long)status);
+		fprintf(stderr, "BCryptGenRandom failed: 0x%08lx\n", (unsigned long)status);
 		exit(update_error);
 	}
 #else
@@ -1215,14 +1204,14 @@ int main(int argc, char *argv[])
 			uint8_t data[36];
 			struct {
 				uint8_t response; /* error code */
-				char label[3]; /* "RW:" or "RO:" */
+				char label[3];    /* "RW:" or "RO:" */
 				char version[32]; /* version string */
 			} __attribute__((packed)) fields;
 		} __attribute__((packed)) version_info;
 
 		/* Get current firmware version */
-		send_subcommand(&td, UPDATE_EXTRA_CMD_GET_VERSION_STRING, NULL,
-				0, version_info.data, sizeof(version_info));
+		send_subcommand(&td, UPDATE_EXTRA_CMD_GET_VERSION_STRING, NULL, 0,
+				version_info.data, sizeof(version_info));
 		printf("Versions:\n");
 		if (version_info.fields.response) {
 			printf("failed to get current fw version\n");
@@ -1237,14 +1226,12 @@ int main(int argc, char *argv[])
 			    "RO:", sizeof(version_info.fields.label)) == 0) {
 			printf("RW:");
 		} else if (strncmp((const char *)version_info.fields.label,
-				   "RW:", sizeof(version_info.fields.label)) ==
-			   0) {
+				   "RW:", sizeof(version_info.fields.label)) == 0) {
 			printf("RO:");
 		} else {
 			printf("Unknown:");
 		}
-		printf("%.*s\n", (int)sizeof(targ.common.version),
-		       targ.common.version);
+		printf("%.*s\n", (int)sizeof(targ.common.version), targ.common.version);
 	}
 
 	if (data) {
