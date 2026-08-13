@@ -80,7 +80,7 @@ static struct first_response_pdu targ;
 static uint16_t protocol_version;
 static uint16_t header_type;
 static char *progname;
-static char *short_opts = "bd:efg:hjlnp:rsS:tuw";
+static char *short_opts = "bd:efg:hjolnp:rsS:tuw";
 static const struct option long_opts[] = {
 	/* name    hasarg *flag val */
 	{"binvers", 1, NULL, 'b'},
@@ -90,6 +90,7 @@ static const struct option long_opts[] = {
 	{"tp_debug", 1, NULL, 'g'},
 	{"help", 0, NULL, 'h'},
 	{"jump_to_rw", 0, NULL, 'j'},
+	{"jump_to_ro", 0, NULL, 'o'},
 	{"follow_log", 0, NULL, 'l'},
 	{"no_reset", 0, NULL, 'n'},
 	{"tp_update", 1, NULL, 'p'},
@@ -127,6 +128,7 @@ static void usage(int errs)
 	       "  -g,--tp_debug <hex data> Touchpad debug command\n"
 	       "  -h,--help                Show this message\n"
 	       "  -j,--jump_to_rw          Tell EC to jump to RW\n"
+	       "  -o,--jump_to_ro          Tell EC to jump to RW\n"
 	       "  -l,--follow_log          Get console log\n"
 	       "  -p,--tp_update file      Update touchpad FW\n"
 	       "  -r,--reboot              Tell EC to reboot\n"
@@ -1123,6 +1125,9 @@ int main(int argc, char *argv[])
 			break;
 		case 'j':
 			extra_command = UPDATE_EXTRA_CMD_JUMP_TO_RW;
+			break;
+		case 'o':
+			extra_command = UPDATE_EXTRA_CMD_JUMP_TO_RO;
 			break;
 		case 'l':
 			extra_command = UPDATE_EXTRA_CMD_CONSOLE_READ_INIT;
