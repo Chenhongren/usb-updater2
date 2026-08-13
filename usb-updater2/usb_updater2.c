@@ -37,6 +37,9 @@
 #define debug(fmt, args...)
 #endif
 
+/* usb_updater2 tool version */
+#define VERSION "2026.33.01"
+
 /*
  * This file contains the source code of a Linux application used to update
  * EC device firmware (common code only, gsctool takes care of cr50).
@@ -80,18 +83,28 @@ static struct first_response_pdu targ;
 static uint16_t protocol_version;
 static uint16_t header_type;
 static char *progname;
-static char *short_opts = "bd:efg:hjolnp:rsS:tuw";
+static char *short_opts = "vbd:efg:hjolnp:rsS:tuw";
 static const struct option long_opts[] = {
 	/* name    hasarg *flag val */
-	{"binvers", 1, NULL, 'b'},    {"device", 1, NULL, 'd'},
-	{"entropy", 0, NULL, 'e'},    {"fwver", 0, NULL, 'f'},
-	{"tp_debug", 1, NULL, 'g'},   {"help", 0, NULL, 'h'},
-	{"jump_to_rw", 0, NULL, 'j'}, {"jump_to_ro", 0, NULL, 'o'},
-	{"follow_log", 0, NULL, 'l'}, {"no_reset", 0, NULL, 'n'},
-	{"tp_update", 1, NULL, 'p'},  {"reboot", 0, NULL, 'r'},
-	{"stay_in_ro", 0, NULL, 's'}, {"serial", 1, NULL, 'S'},
-	{"tp_info", 0, NULL, 't'},    {"unlock_rollback", 0, NULL, 'u'},
-	{"unlock_rw", 0, NULL, 'w'},  {},
+	{"version", 0, NULL, 'v'},
+	{"binvers", 1, NULL, 'b'},
+	{"device", 1, NULL, 'd'},
+	{"entropy", 0, NULL, 'e'},
+	{"fwver", 0, NULL, 'f'},
+	{"tp_debug", 1, NULL, 'g'},
+	{"help", 0, NULL, 'h'},
+	{"jump_to_rw", 0, NULL, 'j'},
+	{"jump_to_ro", 0, NULL, 'o'},
+	{"follow_log", 0, NULL, 'l'},
+	{"no_reset", 0, NULL, 'n'},
+	{"tp_update", 1, NULL, 'p'},
+	{"reboot", 0, NULL, 'r'},
+	{"stay_in_ro", 0, NULL, 's'},
+	{"serial", 1, NULL, 'S'},
+	{"tp_info", 0, NULL, 't'},
+	{"unlock_rollback", 0, NULL, 'u'},
+	{"unlock_rw", 0, NULL, 'w'},
+	{},
 };
 
 /* Release USB device and return error to the OS. */
@@ -104,13 +117,15 @@ static void shut_down(struct usb_endpoint *uep)
 
 static void usage(int errs)
 {
-	printf("\nUsage: %s [options] <binary image>\n"
+	printf("\nTool version: %s\n"
+	       "Usage: %s [options] <binary image>\n"
 	       "\n"
 	       "This updates EC firmware over USB (common code EC, no cr50).\n"
 	       "The required argument is the full RO+RW image.\n"
 	       "\n"
 	       "Options:\n"
 	       "\n"
+	       "  -v,--version             Print tool version\n"
 	       "  -b,--binvers             Report versions of image's "
 	       "RW and RO, do not update\n"
 	       "  -d,--device  VID:PID     USB device (default %04x:%04x)\n"
@@ -129,7 +144,7 @@ static void usage(int errs)
 	       "  -u,--unlock_rollback     Tell EC to unlock the rollback region\n"
 	       "  -w,--unlock_rw           Tell EC to unlock the RW region\n"
 	       "\n",
-	       progname, VID, PID);
+	       VERSION, progname, VID, PID);
 
 	exit(errs ? update_error : noop);
 }
@@ -1084,6 +1099,9 @@ int main(int argc, char *argv[])
 	opterr = 0; /* quiet, you */
 	while ((i = getopt_long(argc, argv, short_opts, long_opts, 0)) != -1) {
 		switch (i) {
+		case 'v':
+			printf("%s version: %s\n", progname, VERSION);
+			return 0;
 		case 'b':
 			binary_vers = 1;
 			break;
